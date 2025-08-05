@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>YouTube Downloader</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 40px;
+      background: #f2f2f2;
+    }
+    input, button {
+      padding: 10px;
+      font-size: 1rem;
+      margin: 10px;
+      width: 60%;
+      max-width: 500px;
+    }
+    #result {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>YouTube Video Downloader</h1>
+  <input type="text" id="urlInput" placeholder="Enter YouTube video URL">
+  <br>
+  <button onclick="download()">Get Download Links</button>
+
+  <div id="result"></div>
+
+  <script>
+    async function download() {
+      const url = document.getElementById('urlInput').value;
+      const resultDiv = document.getElementById('result');
+      resultDiv.innerHTML = 'Fetching download links...';
+
+      try {
+        const res = await fetch(`https://you-link.onrender.com/?url=${encodeURIComponent(url)}`);
+        const data = await res.json();
+
+        if (!data.download) {
+          resultDiv.innerHTML = 'No download links found.';
+          return;
+        }
+
+        let html = `<h3>${data.title}</h3>`;
+        html += '<ul>';
+        data.download.forEach(item => {
+          html += `<li><a href="${item.url}" target="_blank">${item.quality} - ${item.mime}</a></li>`;
+        });
+        html += '</ul>';
+        resultDiv.innerHTML = html;
+      } catch (e) {
+        resultDiv.innerHTML = 'Failed to fetch download links. Try another link or later.';
+      }
+    }
+  </script>
+</body>
+</html>
